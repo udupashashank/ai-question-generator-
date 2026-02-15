@@ -1,0 +1,48 @@
+========================================
+  HOW TO ADD YOUR COLLEGE LOGO
+========================================
+
+1. PREPARE YOUR LOGO:
+   - Use PNG format (recommended) or JPG
+   - Recommended size: 200x200 pixels or larger
+   - Square or circular logos work best
+   - Transparent background (PNG) looks professional
+
+2. SAVE THE LOGO:
+   - Save your logo file as: logo.png
+   - Place it in this folder: frontend/logo.png
+   - The exact path should be: frontend/logo.png
+
+3. SUPPORTED FORMATS:
+   - logo.png (recommended)
+   - logo.jpg
+   - logo.jpeg
+
+4. IF YOU USE A DIFFERENT NAME:
+   - Open: frontend/script.js
+   - Find line: <img src="logo.png"
+   - Change "logo.png" to your filename
+
+5. LOGO POSITION:
+   - Logo appears on the LEFT side
+   - College name in the CENTER
+   - Balanced layout with spacer on RIGHT
+
+6. TROUBLESHOOTING:
+   - If logo doesn't show, check the filename matches exactly
+   - Clear browser cache (Ctrl+F5)
+   - Check file is in frontend folder
+   - Verify file format is PNG or JPG
+
+========================================
+  EXAMPLE FILE STRUCTURE
+========================================
+
+frontend/
+  ├── index.html
+  ├── script.js
+  ├── style.css
+  ├── logo.png          <-- PUT YOUR LOGO HERE
+  └── LOGO_INSTRUCTIONS.txt
+
+========================================

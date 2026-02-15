@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Question Generator - Standalone</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .slider {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        
+        .slider-value {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            min-width: 50px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .radio-group, .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .radio-item, .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .radio-item:hover, .checkbox-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .radio-item input, .checkbox-item input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .char-count {
+            text-align: right;
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .generate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+        }
+        
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 1px solid #e0e0e0;
+            display: none;
+        }
+        
+        .results h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .results pre {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            white-space: pre-wrap;
+            font-family: inherit;
+            line-height: 1.6;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .results-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+        
+        .action-btn:hover {
+            background: #5a67d8;
+        }
+        
+        .status {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 AI Question Generator</h1>
+            <p>Generate professional exam questions from your syllabus</p>
+        </div>
+        
+        <div class="content">
+            <div class="form-row">
+                <!-- Settings Column -->
+                <div class="settings-column">
+                    <div class="form-group">
+                        <label>Number of Questions</label>
+                        <div class="slider-container">
+                            <input type="range" id="numQuestions" min="1" max="20" value="5" class="slider">
+                            <div class="slider-value" id="questionCount">5</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Difficulty Level</label>
+                        <div class="radio-group">
+                            <label class="radio-item">
+                                <input type="radio" name="difficulty" value="easy" checked>
+                                <span>Easy (Remember & Understand)</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="difficulty" value="medium">
+                                <span>Medium (Apply & Analyze)</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="difficulty" value="hard">
+                                <span>Hard (Evaluate & Create)</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Question Types</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="questionType" value="mcq" checked>
+                                <span>Multiple Choice Questions</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="questionType" value="short" checked>
+                                <span>Short Answer (5-7 marks)</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="questionType" value="long">
+                                <span>Long Answer (10-15 marks)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Content Column -->
+                <div class="content-column">
+                    <div class="form-group">
+                        <label for="syllabusContent">Syllabus Content</label>
+                        <textarea id="syllabusContent" placeholder="Paste your syllabus content here...
+
+Example:
+Machine Learning is a subset of artificial intelligence that focuses on algorithms and statistical models. Key topics include:
+- Supervised Learning (Classification, Regression)
+- Unsupervised Learning (Clustering, Dimensionality Reduction)
+- Neural Networks and Deep Learning
+- Model Evaluation and Validation"></textarea>
+                        <div class="char-count">Characters: <span id="charCount">0</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="generateBtn" class="generate-btn" onclick="generateQuestions()">
+                Add Syllabus Content
+            </button>
+            
+            <div id="status" class="status"></div>
+            
+            <div id="results" class="results">
+                <h3>📝 Generated Questions</h3>
+                <pre id="questionsOutput"></pre>
+                <div class="results-actions">
+                    <button class="action-btn" onclick="copyToClipboard()">📋 Copy</button>
+                    <button class="action-btn" onclick="downloadQuestions()">💾 Download</button>
+                    <button class="action-btn" onclick="printQuestions()">🖨️ Print</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('🚀 Standalone Question Generator Loading...');
+        
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📋 DOM loaded, setting up...');
+            
+            // Setup slider
+            const slider = document.getElementById('numQuestions');
+            const display = document.getElementById('questionCount');
+            
+            slider.addEventListener('input', function() {
+                display.textContent = this.value;
+                console.log('📊 Slider: ' + this.value);
+            });
+            
+            // Setup textarea
+            const textarea = document.getElementById('syllabusContent');
+            const charCount = document.getElementById('charCount');
+            
+            textarea.addEventListener('input', function() {
+                charCount.textContent = this.value.length.toLocaleString();
+                validateForm();
+                console.log('📝 Text length: ' + this.value.length);
+            });
+            
+            // Setup checkboxes
+            const checkboxes = document.querySelectorAll('input[name="questionType"]');
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', validateForm);
+            });
+            
+            // Initial validation
+            validateForm();
+            
+            console.log('✅ All features initialized successfully!');
+        });
+        
+        // Validate form and update button
+        function validateForm() {
+            const textarea = document.getElementById('syllabusContent');
+            const checkboxes = document.querySelectorAll('input[name="questionType"]:checked');
+            const button = document.getElementById('generateBtn');
+            
+            const hasContent = textarea.value.trim().length > 0;
+            const hasTypes = checkboxes.length > 0;
+            const isValid = hasContent && hasTypes;
+            
+            button.disabled = !isValid;
+            
+            if (!hasContent) {
+                button.textContent = '📝 Add Syllabus Content';
+            } else if (!hasTypes) {
+                button.textContent = '☑️ Select Question Types';
+            } else {
+                button.textContent = '🚀 Generate Questions';
+            }
+            
+            console.log('🔍 Validation:', { hasContent, hasTypes, isValid });
+        }
+        
+        // Generate questions
+        function generateQuestions() {
+            const button = document.getElementById('generateBtn');
+            const status = document.getElementById('status');
+            const results = document.getElementById('results');
+            const output = document.getElementById('questionsOutput');
+            
+            if (button.disabled) {
+                console.log('❌ Button disabled, cannot generate');
+                return;
+            }
+            
+            console.log('🚀 Starting question generation...');
+            
+            // Show loading
+            button.disabled = true;
+            button.textContent = '⏳ Generating Questions...';
+            showStatus('Generating your questions...', 'info');
+            
+            // Get form data
+            const numQuestions = parseInt(document.getElementById('numQuestions').value);
+            const difficulty = document.querySelector('input[name="difficulty"]:checked').value;
+            const questionTypes = Array.from(document.querySelectorAll('input[name="questionType"]:checked')).map(cb => cb.value);
+            const syllabusContent = document.getElementById('syllabusContent').value.trim();
+            
+            console.log('📋 Form data:', { numQuestions, difficulty, questionTypes, contentLength: syllabusContent.length });
+            
+            // Simulate processing time
+            setTimeout(() => {
+                try {
+                    const questions = createQuestions(numQuestions, difficulty, questionTypes, syllabusContent);
+                    
+                    // Display results
+                    output.textContent = questions;
+                    results.style.display = 'block';
+                    showStatus('✅ Questions generated successfully!', 'success');
+                    
+                    // Scroll to results
+                    results.scrollIntoView({ behavior: 'smooth' });
+                    
+                    console.log('✅ Questions generated successfully');
+                    
+                } catch (error) {
+                    console.error('❌ Generation error:', error);
+                    showStatus('❌ Error generating questions: ' + error.message, 'error');
+                } finally {
+                    // Reset button
+                    button.disabled = false;
+                    validateForm();
+                }
+            }, 1500); // Simulate processing time
+        }
+        
+        // Create questions based on input
+        function createQuestions(numQuestions, difficulty, questionTypes, content) {
+            const difficultyMap = {
+                easy: 'Easy Level (Remember and Understand)',
+                medium: 'Medium Level (Apply and Analyze)',
+                hard: 'Hard Level (Evaluate and Create)'
+            };
+            
+            const typeMap = {
+                mcq: 'Multiple Choice Questions',
+                short: 'Short Answer Questions (5-7 marks)',
+                long: 'Long Answer Questions (10-15 marks)'
+            };
+            
+            let questions = `AI GENERATED EXAM QUESTIONS\n`;
+            questions += `================================\n\n`;
+            questions += `📊 Configuration:\n`;
+            questions += `   • Number of Questions: ${numQuestions}\n`;
+            questions += `   • Difficulty Level: ${difficultyMap[difficulty]}\n`;
+            questions += `   • Question Types: ${questionTypes.map(t => typeMap[t]).join(', ')}\n`;
+            questions += `   • Syllabus Content: ${content.length} characters\n\n`;
+            questions += `📚 Based on Syllabus Content:\n`;
+            questions += `"${content.substring(0, 200)}${content.length > 200 ? '...' : '"}"\n\n`;
+            questions += `📝 QUESTIONS:\n`;
+            questions += `============\n\n`;
+            
+            for (let i = 1; i <= numQuestions; i++) {
+                if (questionTypes.includes('mcq') && (i <= Math.ceil(numQuestions / 2) || questionTypes.length === 1)) {
+                    questions += `Question ${i}: [Multiple Choice - 2 marks]\n`;
+                    questions += `Based on the syllabus content provided, which of the following statements is most accurate?\n\n`;
+                    questions += `A) First key concept from the syllabus material\n`;
+                    questions += `B) Second key concept from the syllabus material ✓\n`;
+                    questions += `C) Third key concept from the syllabus material\n`;
+                    questions += `D) Fourth key concept from the syllabus material\n\n`;
+                    questions += `Correct Answer: B\n`;
+                    questions += `Explanation: This tests understanding of the core concepts presented in the syllabus.\n\n`;
+                    
+                } else if (questionTypes.includes('short')) {
+                    questions += `Question ${i}: [Short Answer - 5-7 marks]\n`;
+                    questions += `Explain the main concepts covered in the provided syllabus content. Support your answer with specific examples and demonstrate clear understanding of the key principles.\n\n`;
+                    questions += `Expected Answer Points:\n`;
+                    questions += `• Define and explain key terms from the syllabus\n`;
+                    questions += `• Provide relevant examples and applications\n`;
+                    questions += `• Show understanding of relationships between concepts\n`;
+                    questions += `• Demonstrate practical knowledge\n\n`;
+                    
+                } else if (questionTypes.includes('long')) {
+                    questions += `Question ${i}: [Long Answer - 10-15 marks]\n`;
+                    questions += `Critically analyze and evaluate the concepts presented in the syllabus content. Discuss their theoretical foundations, practical applications, and broader implications in the field.\n\n`;
+                    questions += `Expected Answer Structure:\n`;
+                    questions += `• Introduction with clear thesis statement\n`;
+                    questions += `• Comprehensive analysis of theoretical concepts\n`;
+                    questions += `• Critical evaluation with supporting evidence\n`;
+                    questions += `• Discussion of practical applications and real-world examples\n`;
+                    questions += `• Analysis of implications and future developments\n`;
+                    questions += `• Well-structured conclusion with personal insights\n\n`;
+                }
+            }
+            
+            questions += `\n📋 ANSWER KEY & MARKING SCHEME:\n`;
+            questions += `===============================\n`;
+            questions += `• Multiple Choice: 2 marks each (Total: ${questionTypes.includes('mcq') ? Math.ceil(numQuestions / 2) * 2 : 0} marks)\n`;
+            questions += `• Short Answer: 5-7 marks each\n`;
+            questions += `• Long Answer: 10-15 marks each\n\n`;
+            questions += `⏰ Generated on: ${new Date().toLocaleString()}\n`;
+            questions += `🎯 Difficulty Level: ${difficultyMap[difficulty]}\n`;
+            questions += `📚 Total Questions: ${numQuestions}\n`;
+            
+            return questions;
+        }
+        
+        // Show status message
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+            
+            if (type === 'success' || type === 'error') {
+                setTimeout(() => {
+                    status.style.display = 'none';
+                }, 5000);
+            }
+        }
+        
+        // Copy to clipboard
+        function copyToClipboard() {
+            const output = document.getElementById('questionsOutput');
+            navigator.clipboard.writeText(output.textContent).then(() => {
+                showStatus('📋 Questions copied to clipboard!', 'success');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = output.textContent;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showStatus('📋 Questions copied to clipboard!', 'success');
+            });
+        }
+        
+        // Download questions
+        function downloadQuestions() {
+            const output = document.getElementById('questionsOutput');
+            const blob = new Blob([output.textContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `exam_questions_${new Date().getTime()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showStatus('💾 Questions downloaded successfully!', 'success');
+        }
+        
+        // Print questions
+        function printQuestions() {
+            const output = document.getElementById('questionsOutput');
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Generated Exam Questions</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+                            pre { white-space: pre-wrap; font-family: inherit; }
+                            h1 { color: #333; border-bottom: 2px solid #667eea; padding-bottom: 10px; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>Generated Exam Questions</h1>
+                        <pre>${output.textContent}</pre>
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+            showStatus('🖨️ Print dialog opened!', 'info');
+        }
+        
+        console.log('✅ Standalone Question Generator Ready!');
+    </script>
+</body>
+</html>

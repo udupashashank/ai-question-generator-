@@ -1,0 +1,67 @@
+COMPUTER SCIENCE - SAMPLE QUESTION PAPER
+========================================
+Time: 3 Hours                                                    Maximum Marks: 100
+
+SECTION A - MULTIPLE CHOICE QUESTIONS (20 Marks)
+Choose the correct answer from the given options:
+
+1. Which of the following is NOT a programming paradigm? [2 marks]
+   A) Object-Oriented Programming
+   B) Functional Programming  
+   C) Database Programming ✓
+   D) Procedural Programming
+
+2. What is the time complexity of binary search? [2 marks]
+   A) O(n)
+   B) O(log n) ✓
+   C) O(n²)
+   D) O(1)
+
+3. Which data structure follows LIFO principle? [2 marks]
+   A) Queue
+   B) Stack ✓
+   C) Array
+   D) Linked List
+
+4. In object-oriented programming, what is encapsulation? [2 marks]
+   A) Creating multiple objects
+   B) Hiding internal implementation details ✓
+   C) Inheriting from parent class
+   D) Overloading methods
+
+5. Which sorting algorithm has the best average case time complexity? [2 marks]
+   A) Bubble Sort
+   B) Selection Sort
+   C) Quick Sort ✓
+   D) Insertion Sort
+
+SECTION B - SHORT ANSWER QUESTIONS (30 Marks)
+
+6. Explain the difference between stack and queue data structures with examples. [6 marks]
+
+7. What is recursion? Write a recursive function to calculate factorial of a number. [6 marks]
+
+8. Define polymorphism in OOP. Provide an example in any programming language. [6 marks]
+
+9. Explain the concept of Big O notation and its importance in algorithm analysis. [6 marks]
+
+10. What are the advantages and disadvantages of linked lists over arrays? [6 marks]
+
+SECTION C - LONG ANSWER QUESTIONS (50 Marks)
+
+11. Design and implement a complete class hierarchy for a library management system. Include classes for Book, Member, and Library with appropriate methods and attributes. Explain inheritance and polymorphism in your design. [15 marks]
+
+12. Compare and contrast different sorting algorithms (Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort). Discuss their time complexities, space complexities, and when to use each algorithm. [15 marks]
+
+13. Explain the concept of database normalization. Discuss the first three normal forms (1NF, 2NF, 3NF) with examples. Why is normalization important in database design? [10 marks]
+
+14. Write a detailed algorithm for implementing a binary search tree. Include operations for insertion, deletion, and searching. Analyze the time complexity of each operation. [10 marks]
+
+---
+Answer Key:
+1. C  2. B  3. B  4. B  5. C
+
+Expected Answer Guidelines:
+- Section A: 1 mark for correct answer, 1 mark for understanding
+- Section B: 2 marks for concept, 2 marks for example, 2 marks for explanation
+- Section C: Detailed rubric with marks for algorithm, implementation, analysis, and examples

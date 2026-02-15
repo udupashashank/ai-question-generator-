@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug - Input Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        textarea { width: 100%; height: 100px; margin: 10px 0; }
+        button { padding: 10px 20px; margin: 5px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Input Debug Test</h1>
+    
+    <div class="test-section">
+        <h3>1. Basic Text Input Test</h3>
+        <textarea id="testTextarea" placeholder="Type something here to test input..."></textarea>
+        <div>Character count: <span id="charCount">0</span></div>
+        <button onclick="testBasicInput()">Test Basic Input</button>
+        <div id="basicResult" class="status" style="display: none;"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>2. Slider Test</h3>
+        <input type="range" id="testSlider" min="1" max="20" value="5">
+        <span id="sliderValue">5</span>
+        <button onclick="testSlider()">Test Slider</button>
+        <div id="sliderResult" class="status" style="display: none;"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>3. Backend Connection Test</h3>
+        <button onclick="testBackend()">Test Backend Connection</button>
+        <div id="backendResult" class="status" style="display: none;"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>4. Form Elements Test</h3>
+        <button onclick="testFormElements()">Check All Form Elements</button>
+        <div id="formResult" class="status" style="display: none;"></div>
+    </div>
+
+    <script>
+        // Test basic input functionality
+        function testBasicInput() {
+            const textarea = document.getElementById('testTextarea');
+            const charCount = document.getElementById('charCount');
+            const result = document.getElementById('basicResult');
+            
+            textarea.addEventListener('input', function() {
+                charCount.textContent = this.value.length;
+            });
+            
+            result.className = 'status success';
+            result.textContent = '✅ Basic input test setup complete. Try typing in the textarea above.';
+            result.style.display = 'block';
+        }
+        
+        // Test slider functionality
+        function testSlider() {
+            const slider = document.getElementById('testSlider');
+            const sliderValue = document.getElementById('sliderValue');
+            const result = document.getElementById('sliderResult');
+            
+            slider.addEventListener('input', function() {
+                sliderValue.textContent = this.value;
+            });
+            
+            result.className = 'status success';
+            result.textContent = '✅ Slider test setup complete. Try moving the slider above.';
+            result.style.display = 'block';
+        }
+        
+        // Test backend connection
+        async function testBackend() {
+            const result = document.getElementById('backendResult');
+            result.style.display = 'block';
+            result.className = 'status';
+            result.textContent = '🔄 Testing backend connection...';
+            
+            try {
+                const response = await fetch('/api/status');
+                if (response.ok) {
+                    const data = await response.json();
+                    result.className = 'status success';
+                    result.textContent = `✅ Backend connected! Status: ${data.status}, API: ${data.api_key}, Generator: ${data.generator}`;
+                } else {
+                    result.className = 'status error';
+                    result.textContent = `❌ Backend responded with error: ${response.status}`;
+                }
+            } catch (error) {
+                result.className = 'status error';
+                result.textContent = `❌ Backend connection failed: ${error.message}`;
+            }
+        }
+        
+        // Test form elements from main page
+        function testFormElements() {
+            const result = document.getElementById('formResult');
+            result.style.display = 'block';
+            
+            // Check if we can access main page elements
+            const elements = [
+                'numQuestions',
+                'syllabusText', 
+                'sampleText',
+                'generateBtn'
+            ];
+            
+            let found = [];
+            let missing = [];
+            
+            elements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    found.push(id);
+                } else {
+                    missing.push(id);
+                }
+            });
+            
+            if (missing.length === 0) {
+                result.className = 'status success';
+                result.textContent = `✅ All form elements found: ${found.join(', ')}`;
+            } else {
+                result.className = 'status error';
+                result.textContent = `❌ Missing elements: ${missing.join(', ')}. Found: ${found.join(', ')}`;
+            }
+        }
+        
+        // Auto-run basic tests on load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔧 Debug page loaded');
+            testBasicInput();
+            testSlider();
+        });
+    </script>
+</body>
+</html>

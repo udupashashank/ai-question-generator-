@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Question Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <i class="fas fa-brain"></i>
+                <h1>AI Question Generator</h1>
+                <p>Generate professional exam questions from your syllabus</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Settings Panel -->
+            <div class="settings-panel">
+                <h2><i class="fas fa-cog"></i> Generation Settings</h2>
+
+                <!-- Number of Questions -->
+                <div class="setting-group">
+                    <label for="numQuestions">
+                        <i class="fas fa-list-ol"></i> Number of Questions
+                    </label>
+                    <div class="input-group">
+                        <input type="range" id="numQuestions" min="1" max="20" value="5" class="slider">
+                        <span class="slider-value" id="numQuestionsValue">5</span>
+                    </div>
+                </div>
+
+                <!-- Difficulty Level -->
+                <div class="setting-group">
+                    <label>
+                        <i class="fas fa-chart-line"></i> Difficulty Level
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="difficulty" value="easy" checked>
+                            <span class="radio-custom"></span>
+                            <div class="radio-content">
+                                <strong>Easy</strong>
+                                <small>Remember, Understand</small>
+                            </div>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="difficulty" value="medium">
+                            <span class="radio-custom"></span>
+                            <div class="radio-content">
+                                <strong>Medium</strong>
+                                <small>Apply, Analyze</small>
+                            </div>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="difficulty" value="hard">
+                            <span class="radio-custom"></span>
+                            <div class="radio-content">
+                                <strong>Hard</strong>
+                                <small>Evaluate, Create</small>
+                            </div>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="difficulty" value="mixed">
+                            <span class="radio-custom"></span>
+                            <div class="radio-content">
+                                <strong>Mixed</strong>
+                                <small>All Levels</small>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question Types -->
+                <div class="setting-group">
+                    <label>
+                        <i class="fas fa-question-circle"></i> Question Types
+                    </label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-option">
+                            <input type="checkbox" name="questionType" value="mcq" checked>
+                            <span class="checkbox-custom"></span>
+                            <span>Multiple Choice Questions</span>
+                        </label>
+                        <label class="checkbox-option">
+                            <input type="checkbox" name="questionType" value="short" checked>
+                            <span class="checkbox-custom"></span>
+                            <span>Short Answer (5-7 marks)</span>
+                        </label>
+                        <label class="checkbox-option">
+                            <input type="checkbox" name="questionType" value="long">
+                            <span class="checkbox-custom"></span>
+                            <span>Long Answer (10-15 marks)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Status Indicator -->
+                <div class="setting-group">
+                    <label>
+                        <i class="fas fa-server"></i> Backend Status
+                    </label>
+                    <div class="status-indicator" id="backendStatus">
+                        <div class="status-dot" id="statusDot"></div>
+                        <span id="statusText">Checking connection...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Input Panel -->
+            <div class="content-panel">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="syllabus" onclick="switchTab('syllabus')">
+                        <i class="fas fa-book"></i> Syllabus Content
+                    </button>
+                    <button class="tab-btn" data-tab="sample" onclick="switchTab('sample')">
+                        <i class="fas fa-file-alt"></i> Sample Questions
+                    </button>
+                    <button class="tab-btn" data-tab="textbook" onclick="switchTab('textbook')">
+                        <i class="fas fa-book-reader"></i> Textbook
+                    </button>
+                </div>
+
+                <!-- Syllabus Tab -->
+                <div class="tab-content active" id="syllabus-tab">
+                    <div class="upload-section">
+                        <div class="upload-area" id="syllabusUpload">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Upload Syllabus</h3>
+                            <p>Drag & drop your PDF file here or click to browse</p>
+                            <input type="file" id="syllabusFile" accept=".pdf,.txt" hidden>
+                            <button type="button" class="upload-btn"
+                                onclick="document.getElementById('syllabusFile').click()">
+                                <i class="fas fa-folder-open"></i> Browse Files
+                            </button>
+                        </div>
+                        <div class="file-info" id="syllabusInfo" style="display: none;">
+                            <i class="fas fa-file-pdf"></i>
+                            <span class="file-name"></span>
+                            <span class="file-size"></span>
+                            <button class="remove-btn" onclick="removeSyllabusFile()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-input-section">
+                        <label for="syllabusText">
+                            <i class="fas fa-edit"></i> Or paste syllabus content directly:
+                        </label>
+                        <textarea id="syllabusText" placeholder="Paste your syllabus content here..." rows="10"></textarea>
+                        <div class="char-counter">
+                            <span id="syllabusCharCount">0</span> characters
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sample Questions Tab -->
+                <div class="tab-content" id="sample-tab">
+                    <div class="upload-section">
+                        <div class="upload-area" id="sampleUpload">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Upload Sample Questions</h3>
+                            <p>Upload previous question papers for reference</p>
+                            <input type="file" id="sampleFile" accept=".pdf,.txt" hidden>
+                            <button type="button" class="upload-btn"
+                                onclick="document.getElementById('sampleFile').click()">
+                                <i class="fas fa-folder-open"></i> Browse Files
+                            </button>
+                        </div>
+                        <div class="file-info" id="sampleInfo" style="display: none;">
+                            <i class="fas fa-file-pdf"></i>
+                            <span class="file-name"></span>
+                            <span class="file-size"></span>
+                            <button class="remove-btn" onclick="removeSampleFile()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-input-section">
+                        <label for="sampleText">
+                            <i class="fas fa-edit"></i> Or paste sample questions:
+                        </label>
+                        <textarea id="sampleText" placeholder="Paste sample question papers here for reference..." rows="10"></textarea>
+                        <div class="char-counter">
+                            <span id="sampleCharCount">0</span> characters
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Textbook Tab -->
+                <div class="tab-content" id="textbook-tab">
+                    <div class="upload-section">
+                        <div class="upload-area" id="textbookUpload">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Upload Textbook</h3>
+                            <p>Upload textbook PDF/TXT to auto-generate syllabus and model question paper</p>
+                            <input type="file" id="textbookFile" accept=".pdf,.txt" hidden>
+                            <button type="button" class="upload-btn" onclick="document.getElementById('textbookFile').click()">
+                                <i class="fas fa-folder-open"></i> Browse Files
+                            </button>
+                        </div>
+                        <div class="file-info" id="textbookInfo" style="display: none;">
+                            <i class="fas fa-file-pdf"></i>
+                            <span class="file-name"></span>
+                            <span class="file-size"></span>
+                            <button class="remove-btn" onclick="removeTextbookFile()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-input-section">
+                        <label for="textbookText">
+                            <i class="fas fa-edit"></i> Or paste textbook content:
+                        </label>
+                        <textarea id="textbookText" placeholder="Paste textbook content here or upload a PDF to derive syllabus and model question paper..." rows="10"></textarea>
+                        <div class="char-counter">
+                            <span id="textbookCharCount">0</span> characters
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Templates Tab -->
+                <!-- REMOVED -->
+            </div>
+        </main>
+
+        <!-- Generate Button -->
+        <div class="generate-section">
+            <button id="generateBtn" class="generate-btn">
+                <i class="fas fa-magic"></i>
+                <span>Generate Questions</span>
+            </button>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <div class="results-header">
+                <h2><i class="fas fa-clipboard-list"></i> Generated Questions</h2>
+                <div class="results-actions">
+                    <button id="copyBtn" class="action-btn">
+                        <i class="fas fa-copy"></i> Copy
+                    </button>
+                    <button id="downloadBtn" class="action-btn">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                    <button id="printBtn" class="action-btn">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </div>
+            <div class="results-content" id="resultsContent">
+                <!-- Generated questions will appear here -->
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <h3>Generating Questions...</h3>
+                <p>Please wait while AI creates your questions</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

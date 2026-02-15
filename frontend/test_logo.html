@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logo Test</title>
+</head>
+<body>
+    <h1>Logo Display Test</h1>
+    
+    <h2>Test 1: Direct Image Tag</h2>
+    <img src="logo.png" alt="Logo Test" style="width: 100px; height: 100px; border: 2px solid red;">
+    
+    <h2>Test 2: With Error Handler</h2>
+    <img src="logo.png" alt="Logo Test 2" style="width: 100px; height: 100px; border: 2px solid blue;" 
+         onerror="alert('Logo file not found!'); this.style.display='none'">
+    
+    <h2>Test 3: Check File Path</h2>
+    <p>If you see the logo above, the file is accessible.</p>
+    <p>If not, check:</p>
+    <ul>
+        <li>File exists at: frontend/logo.png</li>
+        <li>File name is exactly "logo.png" (lowercase)</li>
+        <li>File format is PNG or JPG</li>
+        <li>Browser console for errors (F12)</li>
+    </ul>
+    
+    <h2>Test 4: Try Different Paths</h2>
+    <p>Relative path: <img src="logo.png" style="width: 50px; height: 50px;"></p>
+    <p>With ./ : <img src="./logo.png" style="width: 50px; height: 50px;"></p>
+    
+    <script>
+        // Check if logo loads
+        const img = new Image();
+        img.onload = function() {
+            console.log('✅ Logo loaded successfully!');
+            console.log('Image dimensions:', this.width, 'x', this.height);
+        };
+        img.onerror = function() {
+            console.error('❌ Logo failed to load from: logo.png');
+        };
+        img.src = 'logo.png';
+    </script>
+</body>
+</html>

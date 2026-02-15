@@ -1,0 +1,77 @@
+PHYSICS - SAMPLE QUESTION PAPER
+===============================
+Time: 3 Hours                                                    Maximum Marks: 100
+
+SECTION A - MULTIPLE CHOICE QUESTIONS (20 Marks)
+
+1. The SI unit of force is: [2 marks]
+   A) Joule
+   B) Newton ✓
+   C) Watt
+   D) Pascal
+
+2. Which law states that energy cannot be created or destroyed? [2 marks]
+   A) Newton's First Law
+   B) Law of Conservation of Energy ✓
+   C) Ohm's Law
+   D) Hooke's Law
+
+3. The speed of light in vacuum is approximately: [2 marks]
+   A) 3 × 10⁸ m/s ✓
+   B) 3 × 10⁶ m/s
+   C) 3 × 10¹⁰ m/s
+   D) 3 × 10⁴ m/s
+
+4. What is the acceleration due to gravity on Earth? [2 marks]
+   A) 9.8 m/s² ✓
+   B) 10 m/s²
+   C) 8.9 m/s²
+   D) 11 m/s²
+
+5. Which phenomenon explains the bending of light? [2 marks]
+   A) Reflection
+   B) Refraction ✓
+   C) Diffraction
+   D) Interference
+
+SECTION B - SHORT ANSWER QUESTIONS (40 Marks)
+
+6. State and explain Newton's three laws of motion with examples. [8 marks]
+
+7. Derive the equation v² = u² + 2as for uniformly accelerated motion. [8 marks]
+
+8. Explain the photoelectric effect and its significance in quantum physics. [8 marks]
+
+9. What is simple harmonic motion? Derive the equation for the period of a simple pendulum. [8 marks]
+
+10. Explain Ohm's law and calculate the current through a 10Ω resistor when 5V is applied. [8 marks]
+
+SECTION C - LONG ANSWER QUESTIONS (40 Marks)
+
+11. A projectile is launched at an angle of 45° with initial velocity 20 m/s. Calculate:
+    a) Maximum height reached
+    b) Range of the projectile
+    c) Time of flight
+    d) Velocity at the highest point
+    (Take g = 10 m/s²) [15 marks]
+
+12. Explain electromagnetic induction. Derive Faraday's law and Lenz's law. Give practical applications of electromagnetic induction in daily life. [15 marks]
+
+13. A spring-mass system has a mass of 0.5 kg attached to a spring with spring constant k = 200 N/m. If the mass is displaced 0.1 m from equilibrium and released:
+    a) Find the period of oscillation
+    b) Calculate maximum velocity
+    c) Write the equation of motion
+    d) Find the total energy of the system [10 marks]
+
+---
+Answer Key:
+1. B  2. B  3. A  4. A  5. B
+
+Formula Sheet:
+- v = u + at
+- s = ut + ½at²
+- v² = u² + 2as
+- F = ma
+- E = mc²
+- P = VI
+- T = 2π√(l/g)

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Question Generator - WORKING VERSION</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f0f0f0; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; }
+        h1 { color: #333; text-align: center; }
+        .form-group { margin: 20px 0; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input[type="range"] { width: 100%; }
+        textarea { width: 100%; height: 150px; padding: 10px; border: 1px solid #ccc; }
+        button { background: #007bff; color: white; padding: 15px 30px; border: none; border-radius: 5px; cursor: pointer; width: 100%; font-size: 16px; }
+        button:disabled { background: #ccc; }
+        .results { margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 5px; display: none; }
+        .slider-display { background: #007bff; color: white; padding: 5px 10px; border-radius: 15px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 Question Generator</h1>
+        
+        <div class="form-group">
+            <label>Number of Questions: <span id="display">5</span></label>
+            <input type="range" id="slider" min="1" max="20" value="5">
+        </div>
+        
+        <div class="form-group">
+            <label>Syllabus Content:</label>
+            <textarea id="content" placeholder="Type your syllabus content here..."></textarea>
+            <div>Characters: <span id="count">0</span></div>
+        </div>
+        
+        <div class="form-group">
+            <label>Question Types:</label>
+            <input type="checkbox" id="mcq" checked> Multiple Choice
+            <input type="checkbox" id="short" checked> Short Answer
+        </div>
+        
+        <button id="btn" onclick="generate()">Add Content First</button>
+        
+        <div id="results" class="results">
+            <h3>Generated Questions:</h3>
+            <div id="output"></div>
+            <button onclick="copy()">Copy Questions</button>
+        </div>
+    </div>
+
+    <script>
+        console.log('Starting...');
+        
+        // Get elements
+        const slider = document.getElementById('slider');
+        const display = document.getElementById('display');
+        const content = document.getElementById('content');
+        const count = document.getElementById('count');
+        const btn = document.getElementById('btn');
+        const results = document.getElementById('results');
+        const output = document.getElementById('output');
+        
+        // Test if elements exist
+        console.log('Slider:', slider);
+        console.log('Display:', display);
+        console.log('Content:', content);
+        
+        // Setup slider
+        if (slider && display) {
+            slider.oninput = function() {
+                display.textContent = this.value;
+                console.log('Slider value:', this.value);
+            };
+            console.log('✅ Slider setup complete');
+        } else {
+            console.error('❌ Slider elements missing');
+        }
+        
+        // Setup textarea
+        if (content && count) {
+            content.oninput = function() {
+                count.textContent = this.value.length;
+                updateButton();
+                console.log('Text length:', this.value.length);
+            };
+            console.log('✅ Textarea setup complete');
+        } else {
+            console.error('❌ Textarea elements missing');
+        }
+        
+        // Update button state
+        function updateButton() {
+            const hasContent = content.value.trim().length > 0;
+            const mcq = document.getElementById('mcq').checked;
+            const short = document.getElementById('short').checked;
+            const hasTypes = mcq || short;
+            
+            btn.disabled = !(hasContent && hasTypes);
+            
+            if (!hasContent) {
+                btn.textContent = 'Add Content First';
+            } else if (!hasTypes) {
+                btn.textContent = 'Select Question Types';
+            } else {
+                btn.textContent = 'Generate Questions';
+            }
+        }
+        
+        // Generate questions
+        function generate() {
+            console.log('Generate clicked');
+            
+            if (btn.disabled) return;
+            
+            btn.textContent = 'Generating...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                const numQuestions = slider.value;
+                const text = content.value;
+                const mcq = document.getElementById('mcq').checked;
+                const short = document.getElementById('short').checked;
+                
+                let questions = `GENERATED QUESTIONS\\n==================\\n\\n`;
+                questions += `Number: ${numQuestions}\\n`;
+                questions += `Content: ${text.length} characters\\n\\n`;
+                
+                for (let i = 1; i <= numQuestions; i++) {
+                    if (mcq) {
+                        questions += `${i}. Multiple Choice Question based on: "${text.substring(0, 50)}..."\\n`;
+                        questions += `A) Option A\\nB) Option B\\nC) Option C\\nD) Option D\\n\\n`;
+                    } else if (short) {
+                        questions += `${i}. Explain the concepts from: "${text.substring(0, 50)}..."\\n\\n`;
+                    }
+                }
+                
+                output.innerHTML = '<pre>' + questions + '</pre>';
+                results.style.display = 'block';
+                btn.textContent = 'Generate Questions';
+                btn.disabled = false;
+                
+                console.log('✅ Questions generated');
+            }, 1000);
+        }
+        
+        // Copy function
+        function copy() {
+            const text = output.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied!');
+            });
+        }
+        
+        // Setup checkboxes
+        document.getElementById('mcq').onchange = updateButton;
+        document.getElementById('short').onchange = updateButton;
+        
+        // Initial setup
+        updateButton();
+        
+        console.log('✅ Everything initialized');
+    </script>
+</body>
+</html>
