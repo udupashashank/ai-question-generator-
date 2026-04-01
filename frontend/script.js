@@ -1,5 +1,6 @@
 // Frontend JavaScript - Connects to Backend API
-const API_BASE_URL = '/api';
+const API_BASE_URL = (window.location.protocol === 'file:') ? 'http://localhost:5001/api' : '/api';
+const BACKEND_STATUS_INTERVAL_MS = 5000;
 
 document.addEventListener('DOMContentLoaded', function() {
     console.log('🚀 Frontend loaded, connecting to enhanced backend...');
@@ -381,6 +382,9 @@ function collectFormData() {
 }
 
 function formatQuestionsAsTable(questions) {
+    // Debug: log input length
+    console.log('📊 Formatting questions, length:', questions.length);
+    
     // Add college header with logo
     let html = `
         <div style="text-align: center; margin-bottom: 30px; padding: 20px; border-bottom: 2px solid #6B1C4A;">
@@ -415,6 +419,8 @@ function formatQuestionsAsTable(questions) {
         }
     }
     
+    console.log('📊 Total lines to parse:', lines.length);
+    
     html += `
         <div style="text-align: center; margin-bottom: 20px;">
             <h3 style="margin: 5px 0; color: #6B1C4A;">${courseCode}</h3>
@@ -441,94 +447,112 @@ function formatQuestionsAsTable(questions) {
     
     let currentModule = '';
     let rowCount = 0;
-    let currentQNum = '';
+    let parseCount = 0;
     
     for (let line of lines) {
         line = line.trim();
         
-        // Skip empty lines and headers
-        if (!line || line.includes('Time:') || line.includes('Max. Marks') || line.includes('Note:')) {
+        // Skip empty lines and typical headers
+        if (!line || 
+            line.includes('Time:') || 
+            line.includes('Max. Marks') || 
+            line.includes('Note:') || 
+            line.includes('STRICT') || 
+            line.includes('Difficulty') || 
+            line.includes("Bloom's") ||
+            line.includes('Q.No') ||  // Skip table header row
+            line.includes('Part') ||  // Header row contains "Part"
+            (line.includes('Question') && line.includes('Module'))) {  // Skip if looks like header
             continue;
         }
         
-        // Detect module headers
-        if (line.match(/Module-\d+/i)) {
-            const match = line.match(/Module-\d+/i);
-            currentModule = match[0];
+        // Detect module header lines that contain "Module-X" and "| BL"
+        if (line.includes('Module-') && line.includes('| BL')) {
+            const match = line.match(/Module-\d+/);
+            if (match) {
+                currentModule = match[0];
+                console.log(`📝 Found module: ${currentModule}`);
+            }
             continue;
         }
         
-        // Parse pipe-delimited format: Q.01 | a | Question text | L2 | 07
-        const pipeMatch = line.match(/^Q\.(\d+)\s*\|\s*([abc])\s*\|\s*(.+?)\s*\|\s*(L\d+)\s*\|\s*(\d+)/i);
-        const contPipeMatch = line.match(/^\s*\|\s*([abc])\s*\|\s*(.+?)\s*\|\s*(L\d+)\s*\|\s*(\d+)/i);
+        // Handle OR separator (exact match)
+        if (line === 'OR') {
+            html += `<tr><td colspan="6" style="border: 1px solid #ddd; padding: 8px; text-align: center; background-color: #f0f0f0; font-weight: bold; color: #6B1C4A;">OR</td></tr>`;
+            continue;
+        }
         
-        // Parse tab/space-delimited format: 01 a Question text Module-1 L2 07
-        const tabMatch = line.match(/^(\d+)\s+([abc])\s+(.+?)\s+(Module-\d+)\s+(L\d+)\s+(\d+)$/i);
-        
-        if (pipeMatch) {
-            const [, qNum, part, question, bloom, marks] = pipeMatch;
-            currentQNum = qNum;
-            const bgColor = rowCount % 2 === 0 ? '#f9f9f9' : 'white';
+        // Parse question lines by splitting on pipes
+        if (line.includes('|')) {
+            const parts = line.split('|').map(p => p.trim());
             
-            html += `
-                <tr style="background-color: ${bgColor};">
+            console.log(`📋 Line has ${parts.length} parts: [${parts.map(p => p.substring(0,15)).join(' | ')}]`);
+            
+            // Main Q line: Q.01 | a | question text | L2 | 07
+            if (parts.length >= 5 && parts[0].match(/^Q\.\d/)) {
+                const qNum = parts[0].replace(/Q\./, '');
+                const part = parts[1];
+                const question = parts[2];
+                const bloom = parts[3];
+                const marks = parts[4];
+                
+                console.log(`✅ Q.${qNum}|${part} -> ${question.substring(0, 30)}... | ${bloom} | ${marks}`);
+                parseCount++;
+                
+                const bgColor = rowCount % 2 === 0 ? '#f9f9f9' : 'white';
+                html += `<tr style="background-color: ${bgColor};">
                     <td style="border: 1px solid #ddd; padding: 10px; text-align: center; font-weight: bold;">${qNum}</td>
                     <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${part}</td>
-                    <td style="border: 1px solid #ddd; padding: 10px; text-align: left;">${question.trim()}</td>
+                    <td style="border: 1px solid #ddd; padding: 10px; text-align: left;">${question}</td>
                     <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${currentModule}</td>
                     <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${bloom}</td>
                     <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${marks}</td>
-                </tr>
-            `;
-            rowCount++;
-        } else if (contPipeMatch) {
-            const [, part, question, bloom, marks] = contPipeMatch;
-            const bgColor = rowCount % 2 === 0 ? '#f9f9f9' : 'white';
-            
-            html += `
-                <tr style="background-color: ${bgColor};">
+                </tr>`;
+                rowCount++;
+            }
+            // Continuation lines: empty/spaces | b | question text | L3 | 08
+            else if (parts.length >= 5 && parts[0].length <= 2 && ['a', 'b', 'c'].includes(parts[1])) {
+                const part = parts[1];
+                const question = parts[2];
+                const bloom = parts[3];
+                const marks = parts[4];
+                
+                console.log(`✅ continuation |${part} -> ${question.substring(0, 30)}... | ${bloom} | ${marks}`);
+                parseCount++;
+                
+                const bgColor = rowCount % 2 === 0 ? '#f9f9f9' : 'white';
+                html += `<tr style="background-color: ${bgColor};">
                     <td style="border: 1px solid #ddd; padding: 10px; text-align: center;"></td>
                     <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${part}</td>
-                    <td style="border: 1px solid #ddd; padding: 10px; text-align: left;">${question.trim()}</td>
+                    <td style="border: 1px solid #ddd; padding: 10px; text-align: left;">${question}</td>
                     <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${currentModule}</td>
                     <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${bloom}</td>
                     <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${marks}</td>
-                </tr>
-            `;
-            rowCount++;
-        } else if (tabMatch) {
-            const [, qNum, part, question, module, bloom, marks] = tabMatch;
-            currentQNum = qNum;
-            currentModule = module;
-            const bgColor = rowCount % 2 === 0 ? '#f9f9f9' : 'white';
-            
-            html += `
-                <tr style="background-color: ${bgColor};">
-                    <td style="border: 1px solid #ddd; padding: 10px; text-align: center; font-weight: bold;">${qNum}</td>
-                    <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${part}</td>
-                    <td style="border: 1px solid #ddd; padding: 10px; text-align: left;">${question.trim()}</td>
-                    <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${module}</td>
-                    <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${bloom}</td>
-                    <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${marks}</td>
-                </tr>
-            `;
-            rowCount++;
-        }
-        
-        // Handle OR separator
-        if (line.toUpperCase().trim() === 'OR') {
-            html += `
-                <tr>
-                    <td colspan="6" style="border: 1px solid #ddd; padding: 8px; text-align: center; background-color: #f0f0f0; font-weight: bold; color: #6B1C4A;">OR</td>
-                </tr>
-            `;
+                </tr>`;
+                rowCount++;
+            }
         }
     }
+    
+    console.log(`📊 Parse complete: ${parseCount} rows, table has ${rowCount} rows`);
     
     html += `
             </tbody>
         </table>
     `;
+    
+    // Fallback: if no rows were parsed, show raw content
+    if (parseCount === 0) {
+        console.warn('⚠️ No questions parsed! Showing raw content as fallback...');
+        html += `
+            <div style="margin: 20px 0; padding: 20px; background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 4px;">
+                <p style="color: #856404; margin: 0;">⚠️ Parser could not format questions. Raw content below:</p>
+                <pre style="margin-top: 10px; background: white; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 12px;">
+${escapeHtml(questions.substring(0, 2000))}
+                </pre>
+            </div>
+        `;
+    }
     
     // Add note at bottom
     html += `
@@ -679,7 +703,7 @@ async function checkBackendStatus() {
         statusElement.className = 'status-indicator checking';
         statusText.textContent = 'Checking backend...';
 
-        const response = await fetch(`${API_BASE_URL}/status`);
+        const response = await fetch(`${API_BASE_URL}/status`, { cache: 'no-store', mode: 'cors' });
 
         if (response.ok) {
             const data = await response.json();
@@ -697,14 +721,19 @@ async function checkBackendStatus() {
             statusText.textContent = statusMessage;
             console.log('✅ Backend connected:', data);
         } else {
-            throw new Error(`HTTP ${response.status}`);
+            statusElement.className = 'status-indicator error';
+            statusText.textContent = `Backend offline (HTTP ${response.status})`;
+            console.error('❌ Backend connection failed:', response.status, response.statusText);
         }
     } catch (error) {
         statusElement.className = 'status-indicator error';
-        statusText.textContent = 'Backend offline';
+        statusText.textContent = `Backend offline (${error.message})`;
         console.error('❌ Backend connection failed:', error);
     }
 }
+
+// Re-check status every few seconds to recover automatically if backend appears later.
+setInterval(checkBackendStatus, BACKEND_STATUS_INTERVAL_MS);
 
 function showNotification(message, type = 'info') {
     const colors = {

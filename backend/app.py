@@ -71,46 +71,69 @@ def extract_pdf_text(pdf_path, max_pages=10):
         raise Exception(f"Error extracting PDF: {str(e)}")
 
 def extract_modules_from_content(content):
-    """Extract modules from syllabus content - Enhanced for 5 modules"""
+    """Extract modules from syllabus content - Enhanced for proper MODULE-N parsing"""
     modules = []
     
-    # Try to identify modules by common patterns
-    lines = content.split('\n')
-    current_module = None
-    module_content = []
+    # First, try to split by MODULE-N: pattern
+    import re
+    module_pattern = r'MODULE[_-]?(\d+)[:\s]+(.*?)(?=MODULE|$)'
+    matches = re.findall(module_pattern, content, re.IGNORECASE | re.DOTALL)
     
-    for line in lines:
-        line = line.strip()
-        if not line:
-            continue
+    if matches and len(matches) >= 5:
+        # Successfully found MODULE-N pattern
+        for match in matches[:5]:
+            module_number = int(match[0]) if match[0].isdigit() else len(modules) + 1
+            module_content = match[1].strip()
+            # Extract first 200 chars as title, rest as content
+            lines = module_content.split('\n')
+            title = lines[0] if lines else f"Module {module_number}"
+            full_content = ' '.join(lines).strip()
             
-        # Check for module indicators (enhanced patterns)
-        module_patterns = ['module', 'unit', 'chapter', 'section', 'part', 'topic']
-        if any(keyword in line.lower() for keyword in module_patterns):
-            # Save previous module
-            if current_module and module_content:
-                modules.append({
-                    'number': len(modules) + 1,
-                    'title': current_module,
-                    'content': ' '.join(module_content)
-                })
-            
-            # Start new module
-            current_module = line
-            module_content = []
-        else:
-            module_content.append(line)
+            modules.append({
+                'number': module_number,
+                'title': title[:100],  # Limit title to 100 chars
+                'content': full_content
+            })
     
-    # Add last module
-    if current_module and module_content:
-        modules.append({
-            'number': len(modules) + 1,
-            'title': current_module,
-            'content': ' '.join(module_content)
-        })
+    # If MODULE pattern didn't work, try traditional parsing
+    if not modules or len(modules) < 5:
+        modules = []
+        lines = content.split('\n')
+        current_module = None
+        module_content = []
+        
+        for line in lines:
+            line = line.strip()
+            if not line:
+                continue
+                
+            # Check for module indicators (enhanced patterns)
+            module_patterns = ['module', 'unit', 'chapter', 'section', 'part', 'topic']
+            if any(keyword in line.lower() for keyword in module_patterns):
+                # Save previous module
+                if current_module and module_content:
+                    modules.append({
+                        'number': len(modules) + 1,
+                        'title': current_module,
+                        'content': ' '.join(module_content)
+                    })
+                
+                # Start new module
+                current_module = line
+                module_content = []
+            else:
+                module_content.append(line)
+        
+        # Add last module
+        if current_module and module_content:
+            modules.append({
+                'number': len(modules) + 1,
+                'title': current_module,
+                'content': ' '.join(module_content)
+            })
     
-    # If no modules found, create 5 artificial modules by splitting content
-    if not modules:
+    # If still no modules found, create 5 artificial modules by splitting content
+    if not modules or len(modules) < 5:
         content_parts = content.split('\n\n')
         # Create exactly 5 modules
         parts_per_module = max(1, len(content_parts) // 5)
@@ -155,25 +178,40 @@ def generate_fast_questions(syllabus_content, num_questions, difficulty_level, c
         # Create module-specific content for better AI understanding
         module_details = []
         for i, module in enumerate(modules):
-            module_details.append(f"MODULE {module['number']}: {module['title']}\nContent: {module['content'][:300]}")
+            # Use more content - first 500 chars instead of 300
+            content_preview = module['content'][:500].replace('\n', ' ')
+            module_details.append(f"MODULE {module['number']}: {module['title']}\n{content_preview}")
         
-        # Create a STRICT prompt for all 5 modules
-        prompt = f"""You are creating a university exam question paper. You MUST create questions for ALL 5 MODULES STRICTLY.
+        # Create a much better prompt that generates REAL questions based on content
+        prompt = f"""You are an expert university professor creating a professional exam question paper. Your task is to generate SPECIFIC, DETAILED questions based on the actual syllabus content provided below. DO NOT use generic templates - every question must reference actual concepts, techniques, models, or topics from the syllabus.
 
 COURSE: {course_code} - {subject_name}
-DIFFICULTY: {difficulty_level}
+DIFFICULTY LEVEL: {difficulty_level.upper()}
+EXAM TIME: 3 hours | TOTAL MARKS: 100
 
-SYLLABUS MODULES (YOU MUST USE ALL 5):
+SYLLABUS CONTENT BY MODULE:
 {chr(10).join(module_details)}
 
-STRICT REQUIREMENTS:
-1. Create EXACTLY 2 questions per module = 10 total questions
-2. EVERY module must have questions - NO EXCEPTIONS
-3. Each question: 3 parts (a=7 marks, b=8 marks, c=5 marks)
-4. Use Bloom's Taxonomy: L1(Remember), L2(Understand), L3(Apply), L4(Analyze), L5(Evaluate), L6(Create)
-5. Questions must be specific to each module's content
+TASK REQUIREMENTS:
+1. Generate EXACTLY 2 questions for EACH module (10 questions total)
+2. Each question must have 3 sub-parts:
+   - Part (a): 7 marks - Knowledge/Understanding level (L2)
+   - Part (b): 8 marks - Application/Analysis level (L3) 
+   - Part (c): 5 marks - Evaluation/Synthesis level (L4-L5)
+3. Every question MUST include specific concepts, terms, tools, or frameworks from the module content
+4. Questions should progressively test deeper Bloom's Taxonomy levels
+5. Use real-world scenarios where appropriate to demonstrate application
+6. Ensure variety in question types across the 2 questions per module
 
-EXACT FORMAT TO FOLLOW:
+IMPORTANT GUIDELINES FOR QUESTION GENERATION:
+- DO NOT write generic questions like "Explain the concepts of Module X"
+- DO write specific questions like "Explain the Waterfall model and contrast it with Spiral model" or "Describe the Agile methodology with XP practices"
+- Extract KEY TOPICS from each module: Look for process models, frameworks, techniques, standards, methodologies mentioned
+- Use actual course content terminology in your questions
+- Make questions academically rigorous and exam-appropriate
+- Every question should test understanding of ACTUAL course material, not generic knowledge
+
+OUTPUT FORMAT - FOLLOW EXACTLY:
                                 {course_code}
                 Model Question Paper - {subject_name}
 Time: 03 Hours                                                    Max. Marks: 100
@@ -181,46 +219,41 @@ Time: 03 Hours                                                    Max. Marks: 10
 Note: Answer any FIVE full questions, choosing at least ONE question from each MODULE.
 
                                 Module-1                                    | BL  | Marks
-Q.01 | a | [Question specific to Module 1 content]                       | L2  | 07
-     | b | [Application question for Module 1]                           | L3  | 08
-     | c | [Analysis question for Module 1]                              | L4  | 05
+Q.01 | a | [SPECIFIC question #1 for Module 1 - use actual topic names]        | L2  | 07
+     | b | [Application/Analysis question #1 for Module 1 with example]        | L3  | 08
+     | c | [Evaluation question #1 for Module 1 - compare or synthesize]       | L4  | 05
                                    OR
-Q.02 | a | [Alternative question for Module 1]                           | L2  | 07
-     | b | [Different application for Module 1]                          | L3  | 08
-     | c | [Evaluation question for Module 1]                            | L5  | 05
+Q.02 | a | [SPECIFIC question #2 for Module 1 - different topic from Q.01]     | L2  | 07
+     | b | [Application/Analysis question #2 for Module 1]                     | L3  | 08
+     | c | [Evaluation question #2 for Module 1]                              | L4  | 05
 
-                                Module-2                                    | BL  | Marks
-Q.03 | a | [Question specific to Module 2 content]                       | L2  | 07
-     | b | [Application question for Module 2]                           | L3  | 08
-     | c | [Analysis question for Module 2]                              | L4  | 05
-                                   OR
-Q.04 | a | [Alternative question for Module 2]                           | L2  | 07
-     | b | [Different application for Module 2]                          | L3  | 08
-     | c | [Evaluation question for Module 2]                            | L5  | 05
+[Continue similarly for Module-2, Module-3, Module-4, Module-5]
 
-[CONTINUE FOR ALL 5 MODULES - Module-3, Module-4, Module-5]
+CRITICAL REMINDERS:
+✓ Use SPECIFIC TOPIC NAMES from syllabus in questions
+✓ DO NOT include "Module X:" text inside question content
+✓ Make questions progressively harder from (a) to (c)
+✓ Include all 5 modules with 2 questions each
+✓ Reference actual concepts like models, processes, frameworks, standards
+✓ Questions should be answerable using the syllabus content provided"""
 
-CRITICAL: You must include all 5 modules. Do not skip any module."""
-
-        print("Generating questions for ALL 5 modules (strict mode)...")
+        print("🚀 Generating professional questions with Groq AI...")
         response = client.chat.completions.create(
             model="llama-3.3-70b-versatile",
             messages=[{"role": "user", "content": prompt}],
             temperature=0.7,
-            max_tokens=2500,  # Increased for all 5 modules
-            timeout=35  # Increased timeout
+            max_tokens=3000,
+            timeout=40
         )
         
         generated_content = response.choices[0].message.content
+        print("✅ AI questions generated successfully")
         
         # Verify all 5 modules are included
-        module_count = 0
-        for i in range(1, 6):
-            if f"Module-{i}" in generated_content:
-                module_count += 1
+        module_count = sum(1 for i in range(1, 6) if f"Module-{i}" in generated_content)
         
         if module_count < 5:
-            print(f"⚠️ AI only generated {module_count}/5 modules. Using enhanced fallback...")
+            print(f"⚠️ AI generated {module_count}/5 modules. Using enhanced fallback...")
             return generate_strict_5_module_questions(modules, num_questions, difficulty_level, course_code, subject_name)
         
         return generated_content
@@ -240,8 +273,56 @@ CRITICAL: You must include all 5 modules. Do not skip any module."""
         print("📝 Using fallback question generation...")
         return generate_strict_5_module_questions(modules, num_questions, difficulty_level, course_code, subject_name)
 
+def extract_key_concepts(content, max_concepts=3):
+    """Extract key concepts and keywords from module content"""
+    if not content:
+        return ["fundamental concepts", "core principles", "key methodologies"]
+    
+    # Look for specific patterns and keywords
+    keywords = {
+        'Waterfall': 'Waterfall model',
+        'Incremental': 'Incremental process',
+        'Evolutionary': 'Evolutionary models',
+        'Concurrent': 'Concurrent programming',
+        'Unified Process': 'Unified Process model',
+        'Requirements': 'Requirements engineering',
+        'Use Cases': 'Use case modeling',
+        'UML': 'UML modeling',
+        'Agile': 'Agile methodology',
+        'XP': 'Extreme Programming',
+        'Project Management': 'Project management',
+        'Risk': 'Risk evaluation',
+        'Quality': 'Software quality',
+        'Estimation': 'Project estimation',
+        'Testing': 'Software testing',
+        'SDLC': 'Software development lifecycle',
+        'Documentation': 'Software documentation',
+        'Maintenance': 'Software maintenance'
+    }
+    
+    found_concepts = []
+    for keyword, concept in keywords.items():
+        if keyword.lower() in content.lower():
+            found_concepts.append(concept)
+    
+    # If no specific keywords found, extract first meaningful phrase
+    if not found_concepts:
+        words = content.split()
+        # Find phrases with 2-3 words that might be concepts
+        for i in range(len(words) - 1):
+            phrase = f"{words[i]} {words[i+1]}"
+            if len(phrase) > 5 and not any(char.isdigit() for char in phrase):
+                found_concepts.append(phrase)
+                if len(found_concepts) >= max_concepts:
+                    break
+    
+    # Remove duplicates while preserving order
+    concepts = list(dict.fromkeys(found_concepts))[:max_concepts]
+    
+    return concepts if concepts else ["Software engineering", "Process models", "System design"]
+
 def generate_strict_5_module_questions(modules, num_questions, difficulty_level, course_code="TEST101", subject_name="Test Subject"):
-    """Generate questions STRICTLY for all 5 modules - Enhanced fallback"""
+    """Generate questions STRICTLY for all 5 modules - Enhanced with actual content"""
     
     questions = f"""                                {course_code}
                 Model Question Paper - {subject_name}
@@ -253,6 +334,30 @@ Note: Answer any FIVE full questions, choosing at least ONE question from each M
     
     question_num = 1
     
+    # Bloom's taxonomy questions mapped to difficulty
+    question_templates = {
+        'easy': {
+            'a': lambda topic: f"Define and explain the key concepts of {topic} and its scope",
+            'b': lambda topic: f"List and describe the main characteristics and components of {topic}",
+            'c': lambda topic: f"Identify the purpose and objectives of {topic} in software development"
+        },
+        'medium': {
+            'a': lambda topic: f"Compare and contrast different approaches in {topic} with suitable examples",
+            'b': lambda topic: f"Analyze how {topic} can be applied to solve real-world project problems",
+            'c': lambda topic: f"Evaluate the strengths and limitations of {topic} in practice"
+        },
+        'hard': {
+            'a': lambda topic: f"Critically analyze the evolution and effectiveness of {topic} frameworks",
+            'b': lambda topic: f"Design an integrated approach combining multiple aspects of {topic} for a complex scenario",
+            'c': lambda topic: f"Synthesize and justify optimal strategies for implementing {topic} in different contexts"
+        },
+        'mixed': {
+            'a': lambda topic: f"Explain the fundamental concepts, principles and terminology of {topic}",
+            'b': lambda topic: f"Apply {topic} to analyze and solve practical software engineering problems",
+            'c': lambda topic: f"Critically evaluate and compare different implementations of {topic} with justification"
+        }
+    }
+    
     # Bloom's taxonomy levels for different difficulties
     bloom_levels = {
         'easy': ['L1', 'L2', 'L2'],
@@ -261,9 +366,10 @@ Note: Answer any FIVE full questions, choosing at least ONE question from each M
         'mixed': ['L2', 'L3', 'L4']
     }
     
+    templates = question_templates.get(difficulty_level, question_templates['mixed'])
     levels = bloom_levels.get(difficulty_level, bloom_levels['mixed'])
     
-    # Generate questions for ALL 5 modules STRICTLY
+    # Generate questions for ALL 5 modules STRICTLY using actual content
     for module_idx in range(5):
         module = modules[module_idx] if modules and module_idx < len(modules) else {
             'number': module_idx + 1, 
@@ -271,27 +377,42 @@ Note: Answer any FIVE full questions, choosing at least ONE question from each M
             'content': 'Core concepts and fundamentals'
         }
         
-        questions += f"                                Module-{module['number']}                                    | BL  | Marks\n"
+        module_title = module['title']
+        module_number = module['number']
+        module_content = module.get('content', '')
         
-        # First question for this module
-        questions += f"Q.{question_num:02d} | a | Explain the fundamental concepts and principles of {module['title']}  | {levels[0]}  | 07\n"
-        questions += f"     | b | Apply {module['title']} concepts to solve real-world problems        | {levels[1]}  | 08\n"
-        questions += f"     | c | Analyze the significance and applications of {module['title']}       | {levels[2]}  | 05\n"
+        # Extract key concepts from module content
+        key_concepts = extract_key_concepts(module_content)
+        topic_1 = key_concepts[0] if len(key_concepts) > 0 else module_title
+        topic_2 = key_concepts[1] if len(key_concepts) > 1 else f"{module_title} applications"
+        
+        questions += f"                                Module-{module_number}                                    | BL  | Marks\n"
+        
+        # First question for this module - Using actual topics
+        q_text_a = templates['a'](topic_1)
+        q_text_b = templates['b'](topic_1)
+        q_text_c = templates['c'](topic_1)
+        
+        questions += f"Q.{question_num:02d} | a | {q_text_a[:75]:<75} | {levels[0]}  | 07\n"
+        questions += f"     | b | {q_text_b[:75]:<75} | {levels[1]}  | 08\n"
+        questions += f"     | c | {q_text_c[:75]:<75} | {levels[2]}  | 05\n"
         questions += f"                                   OR\n"
         
         question_num += 1
         
-        # Alternative question for this module
-        questions += f"Q.{question_num:02d} | a | Define and describe the key components of {module['title']}          | {levels[0]}  | 07\n"
-        questions += f"     | b | Demonstrate practical implementations of {module['title']}          | {levels[1]}  | 08\n"
-        questions += f"     | c | Evaluate the effectiveness and limitations of {module['title']}     | {levels[2]}  | 05\n"
+        # Alternative question for this module - Using second topic from module
+        q_text_a2 = templates['a'](topic_2)
+        q_text_b2 = templates['b'](topic_2)
+        q_text_c2 = templates['c'](topic_2)
+        
+        questions += f"Q.{question_num:02d} | a | {q_text_a2[:75]:<75} | {levels[0]}  | 07\n"
+        questions += f"     | b | {q_text_b2[:75]:<75} | {levels[1]}  | 08\n"
+        questions += f"     | c | {q_text_c2[:75]:<75} | {levels[2]}  | 05\n"
         
         question_num += 1
         questions += "\n"
     
-    questions += f"\n**STRICT 5-MODULE GENERATION**: All 5 modules covered. Total questions: {question_num-1}\n"
-    questions += f"**Difficulty Level**: {difficulty_level.upper()}\n"
-    questions += f"**Bloom's Taxonomy**: {', '.join(levels)}\n"
+    questions += f"\n**Generated using fallback mode**: Questions based on {difficulty_level} difficulty.\n"
     
     return questions
 

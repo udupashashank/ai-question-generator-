@@ -1,0 +1,94 @@
+Shri Madhwa Vadiraja Institute of Technology and Management
+Udupi, Karnataka - 574115
+
+Model Question Paper - Software Engineering & Project Management
+Time: 03 Hours      Max. Marks: 100
+
+---
+
+MODULE-1: Software and Software Engineering (10 hours)
+Q.01 a) Explain the key concepts of MODULE-1: Software and Software Engineering
+       Module-1, L1, 07 Marks
+    b) Apply MODULE-1 concepts to real-world problems or case studies
+       Module-1, L2, 08 Marks
+    c) Analyze how MODULE-1 integrates with other modules
+       Module-1, L2, 05 Marks
+
+Q.02 a) Define the core principles of MODULE-1: Software and Software Engineering
+       Module-1, L1, 07 Marks
+    b) Evaluate the effectiveness of MODULE-1 in practice
+       Module-1, L2, 08 Marks
+    c) Compare MODULE-1 with approaches in other modules
+       Module-1, L2, 05 Marks
+
+---
+
+MODULE-2: Understanding Requirements (12 hours)
+Q.03 a) Explain the key concepts of MODULE-2: Understanding Requirements
+       Module-2, L1, 07 Marks
+    b) Apply MODULE-2 concepts to real-world problems or case studies
+       Module-2, L2, 08 Marks
+    c) Analyze how MODULE-2 integrates with other modules
+       Module-2, L2, 05 Marks
+
+Q.04 a) Define the core principles of MODULE-2: Understanding Requirements
+       Module-2, L1, 07 Marks
+    b) Evaluate the effectiveness of MODULE-2 in practice
+       Module-2, L2, 08 Marks
+    c) Compare MODULE-2 with approaches in other modules
+       Module-2, L2, 05 Marks
+
+---
+
+MODULE-3: Agile Development (10 hours)
+Q.05 a) Explain the key concepts of MODULE-3: Agile Development
+       Module-3, L1, 07 Marks
+    b) Apply MODULE-3 concepts to real-world problems or case studies
+       Module-3, L2, 08 Marks
+    c) Analyze how MODULE-3 integrates with other modules
+       Module-3, L2, 05 Marks
+
+Q.06 a) Define the core principles of MODULE-3: Agile Development
+       Module-3, L1, 07 Marks
+    b) Evaluate the effectiveness of MODULE-3 in practice
+       Module-3, L2, 08 Marks
+    c) Compare MODULE-3 with approaches in other modules
+       Module-3, L2, 05 Marks
+
+---
+
+MODULE-4: Introduction to Project Management (10 hours)
+Q.07 a) Explain the key concepts of MODULE-4: Introduction to Project Management
+       Module-4, L1, 07 Marks
+    b) Apply MODULE-4 concepts to real-world problems or case studies
+       Module-4, L2, 08 Marks
+    c) Analyze how MODULE-4 integrates with other modules
+       Module-4, L2, 05 Marks
+
+Q.08 a) Define the core principles of MODULE-4: Introduction to Project Management
+       Module-4, L1, 07 Marks
+    b) Evaluate the effectiveness of MODULE-4 in practice
+       Module-4, L2, 08 Marks
+    c) Compare MODULE-4 with approaches in other modules
+       Module-4, L2, 05 Marks
+
+---
+
+MODULE-5: Software Quality (10 hours)
+Q.09 a) Explain the key concepts of MODULE-5: Software Quality
+       Module-5, L1, 07 Marks
+    b) Apply MODULE-5 concepts to real-world problems or case studies
+       Module-5, L2, 08 Marks
+    c) Analyze how MODULE-5 integrates with other modules
+       Module-5, L2, 05 Marks
+
+Q.10 a) Define the core principles of MODULE-5: Software Quality
+       Module-5, L1, 07 Marks
+    b) Evaluate the effectiveness of MODULE-5 in practice
+       Module-5, L2, 08 Marks
+    c) Compare MODULE-5 with approaches in other modules
+       Module-5, L2, 05 Marks
+
+---
+
+Note: Answer any FIVE full questions, choosing at least ONE question from each MODULE.
